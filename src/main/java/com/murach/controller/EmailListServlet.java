@@ -2,8 +2,8 @@ package com.murach.controller;
 
 import com.murach.DAO.UserDB;
 import com.murach.business.User;
+import com.murach.utils.MailSendException;
 import com.murach.utils.MailUtilGmail;
-import jakarta.mail.MessagingException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -55,8 +55,12 @@ public class EmailListServlet extends HttpServlet {
 
                 boolean isBodyHTML = true;
                 try {
+                    System.out.println("DANG GUI MAIL toi: " + to);
                     MailUtilGmail.sendMail(to, from, subject, body, isBodyHTML);
-                } catch (MessagingException e) {
+                    System.out.println("GUI MAIL XONG");
+                } catch (MailSendException e) {
+                    System.out.println("LOI GUI MAIL: " + e.getMessage());
+                    this.log("Loi gui mail: " + e.getMessage(), e);
                     String errorMessage
                             = "ERROR: Unable to send email. "
                             + "Check Tomcat logs for details.<br>"
@@ -72,9 +76,8 @@ public class EmailListServlet extends HttpServlet {
                                     + "FROM: " + from + "\n"
                                     + "SUBJECT: " + subject + "\n\n"
                                     + body + "\n\n");
-                    request.setAttribute("user", UserDB.selectUser(email));
                 }
-
+                request.setAttribute("user", UserDB.selectUser(email));
             } else {
                 message = "Email already exists";
                 request.setAttribute("message", message);
